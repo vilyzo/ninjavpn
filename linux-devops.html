@@ -414,10 +414,10 @@
 </div>
 
 <div class="stats">
-  <div class="stat"><div class="stat-num">13</div><div class="stat-label">Категорий</div></div>
-  <div class="stat"><div class="stat-num">90+</div><div class="stat-label">Команд</div></div>
-  <div class="stat"><div class="stat-num">200+</div><div class="stat-label">Флагов</div></div>
-  <div class="stat"><div class="stat-num">15+</div><div class="stat-label">Runbook-кейсов</div></div>
+  <div class="stat"><div class="stat-num">16</div><div class="stat-label">Категорий</div></div>
+  <div class="stat"><div class="stat-num">120+</div><div class="stat-label">Команд</div></div>
+  <div class="stat"><div class="stat-num">260+</div><div class="stat-label">Флагов</div></div>
+  <div class="stat"><div class="stat-num">7</div><div class="stat-label">Runbook-кейсов</div></div>
   <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Профита</div></div>
 </div>
 
@@ -432,8 +432,11 @@
       <a href="#cat-net">🌐 Сеть и диагностика</a>
       <a href="#cat-text">🔍 Текст и логи</a>
       <a href="#cat-perms">🔐 Права и пользователи</a>
+      <a href="#cat-pkg">📦 Пакеты и репозитории</a>
       <a href="#cat-disk">💾 Диск и ресурсы</a>
       <a href="#cat-systemd">🚀 Systemd, SSH, архивы</a>
+      <a href="#cat-docker">🐳 Docker и Compose</a>
+      <a href="#cat-git">🔧 Git и CI/CD</a>
       <a href="#cat-debug">🧠 Advanced Debugging</a>
       <a href="#cat-redir">🔀 Pipes и редиректы</a>
       <a href="#cat-cron">⏰ Cron и timers</a>
@@ -682,6 +685,32 @@
 
       <div class="cmd-block">
         <div class="cmd-top">
+          <div class="cmd-name">glances / mpstat / nproc</div>
+          <div class="cmd-theory"><strong>glances</strong> — «всё в одном»: CPU, RAM, диски, сеть, процессы, температуры, контейнеры. Умеет отдавать метрики по HTTP API — удобно для самодельной истории. <strong>mpstat</strong> — загрузка каждого ядра, <strong>nproc</strong> — сколько CPU доступно (для оценки load average).</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">glances</span>                              <span class="comment"># интерактивный мониторинг</span>
+<span class="prompt">$</span> <span class="cmd-text">glances <span class="flag">-w</span> <span class="flag">-B</span> 127.0.0.1</span>             <span class="comment"># web-режим только на localhost</span>
+<span class="prompt">$</span> <span class="cmd-text">curl <span class="flag">-fsS</span> http://127.0.0.1:61208/api/4/all | jq 'keys'</span>  <span class="comment"># метрики по API</span>
+<span class="prompt">$</span> <span class="cmd-text">glances <span class="flag">--export</span> json <span class="flag">-t</span> 5</span>          <span class="comment"># экспорт (путь — в glances.conf)</span>
+<span class="prompt">$</span> <span class="cmd-text">mpstat <span class="flag">-P</span> ALL 1</span>                    <span class="comment"># загрузка каждого CPU</span>
+<span class="prompt">$</span> <span class="cmd-text">nproc</span>                               <span class="comment"># число логических CPU</span></pre>
+        </div>
+        <div class="flags-section">
+          <div class="flags-label">glances</div>
+          <div class="flags-grid">
+            <div class="flag-pill"><span class="flag-key">-w</span><span class="flag-val">web-сервер + API</span></div>
+            <div class="flag-pill"><span class="flag-key">-B</span><span class="flag-val">адрес привязки</span></div>
+            <div class="flag-pill"><span class="flag-key">-t N</span><span class="flag-val">интервал обновления</span></div>
+            <div class="flag-pill"><span class="flag-key">--export</span><span class="flag-val">экспортёр (json/csv)</span></div>
+            <div class="flag-pill"><span class="flag-key">-C</span><span class="flag-val">свой конфиг</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
           <div class="cmd-name">kill / pkill</div>
           <div class="cmd-theory">Отправка сигналов процессам. SIGTERM (15) — вежливое завершение. SIGKILL (9) — принудительное. pkill позволяет убивать по имени.</div>
         </div>
@@ -808,6 +837,7 @@
             <div class="flag-pill"><span class="flag-key">-n</span><span class="flag-val">числа без DNS</span></div>
             <div class="flag-pill"><span class="flag-key">-p</span><span class="flag-val">показать процесс</span></div>
             <div class="flag-pill"><span class="flag-key">-s</span><span class="flag-val">статистика</span></div>
+            <div class="flag-pill"><span class="flag-key">-i</span><span class="flag-val">внутренняя статистика TCP</span></div>
             <div class="flag-pill"><span class="flag-key">-x</span><span class="flag-val">unix sockets</span></div>
             <div class="flag-pill"><span class="flag-key">-4/-6</span><span class="flag-val">IPv4/IPv6</span></div>
           </div>
@@ -856,7 +886,11 @@
 <span class="prompt">$</span> <span class="cmd-text">dig <span class="flag">@8.8.8.8</span> example.com MX</span>     <span class="comment"># MX через конкретный DNS</span>
 <span class="prompt">$</span> <span class="cmd-text">dig <span class="flag">+trace</span> example.com</span>           <span class="comment"># полная цепочка DNS-серверов</span>
 <span class="prompt">$</span> <span class="cmd-text">dig <span class="flag">-x</span> 8.8.8.8</span>                   <span class="comment"># reverse lookup (PTR)</span>
-<span class="prompt">$</span> <span class="cmd-text">host -t TXT example.com</span>            <span class="comment"># TXT-записи (SPF, DMARC, верификации)</span></pre>
+<span class="prompt">$</span> <span class="cmd-text">host -t TXT example.com</span>            <span class="comment"># TXT-записи (SPF, DMARC, верификации)</span>
+<span class="prompt">$</span> <span class="cmd-text">getent ahosts example.com</span>           <span class="comment"># как резолвит система (с учётом /etc/hosts)</span>
+<span class="prompt">$</span> <span class="cmd-text">resolvectl status</span>                  <span class="comment"># текущие DNS-серверы (systemd-resolved)</span>
+<span class="prompt">$</span> <span class="cmd-text">ping <span class="flag">-M</span> do <span class="flag">-s</span> 1472 <span class="flag">-c</span> 4 1.1.1.1</span>  <span class="comment"># проверка MTU 1500 без фрагментации</span>
+<span class="prompt">$</span> <span class="cmd-text">nc <span class="flag">-vz</span> <span class="flag">-w</span> 3 example.com 443</span>      <span class="comment"># TCP-проверка порта</span></pre>
         </div>
         <div class="flags-section">
           <div class="flags-label">Ключи dig</div>
@@ -898,6 +932,66 @@
 <span class="prompt">$</span> <span class="cmd-text">mtr <span class="flag">-rwbz</span> <span class="flag">-c</span> 100 google.com</span>         <span class="comment"># отчёт: 100 пакетов, no DNS, ASN</span>
 <span class="prompt">$</span> <span class="cmd-text">mtr <span class="flag">--tcp</span> <span class="flag">-P</span> 443 host</span>                <span class="comment"># TCP-трассировка к 443 (через NAT/FW)</span>
 <span class="prompt">$</span> <span class="cmd-text">traceroute <span class="flag">-T</span> <span class="flag">-p</span> 443 host</span>           <span class="comment"># TCP traceroute</span></pre>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">wget</div>
+          <div class="cmd-theory">Скачивание файлов и сайтов. В отличие от curl не умеет удобно работать с API, зато идеален для долгих и массовых загрузок: <code>-c</code> докачивает, <code>-b</code> уходит в фон, <code>-r</code> качает сайт рекурсивно.</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">wget https://example.com/archive.zip</span>        <span class="comment"># скачать в текущую папку</span>
+<span class="prompt">$</span> <span class="cmd-text">wget <span class="flag">-O</span> backup.zip https://example.com/a.zip</span>  <span class="comment"># своё имя файла</span>
+<span class="prompt">$</span> <span class="cmd-text">wget <span class="flag">-c</span> https://example.com/big.tar.gz</span>    <span class="comment"># докачать после обрыва</span>
+<span class="prompt">$</span> <span class="cmd-text">wget <span class="flag">-b</span> <span class="flag">-o</span> download.log https://example.com/big.iso</span>  <span class="comment"># фон + лог</span>
+<span class="prompt">$</span> <span class="cmd-text">wget <span class="flag">-P</span> <span class="path">/tmp/downloads</span> <span class="flag">-i</span> urls.txt</span>       <span class="comment"># список URL из файла</span>
+<span class="prompt">$</span> <span class="cmd-text">wget <span class="flag">-t</span> 3 <span class="flag">-T</span> 15 <span class="flag">--limit-rate</span>=2m URL</span>      <span class="comment"># 3 попытки, таймаут 15с, лимит 2 МБ/с</span>
+<span class="prompt">$</span> <span class="cmd-text">wget <span class="flag">--spider</span> <span class="flag">-S</span> https://example.com</span>       <span class="comment"># проверить ресурс без скачивания</span>
+<span class="prompt">$</span> <span class="cmd-text">wget <span class="flag">-r</span> <span class="flag">-l</span> 1 <span class="flag">-np</span> <span class="flag">--wait</span>=2 https://example.com/docs/</span>  <span class="comment"># рекурсивно, глубина 1</span></pre>
+        </div>
+        <div class="flags-section">
+          <div class="flags-label">Ключи</div>
+          <div class="flags-grid">
+            <div class="flag-pill"><span class="flag-key">-O</span><span class="flag-val">имя файла (заглавная O)</span></div>
+            <div class="flag-pill"><span class="flag-key">-o</span><span class="flag-val">файл лога (строчная o)</span></div>
+            <div class="flag-pill"><span class="flag-key">-c</span><span class="flag-val">продолжить загрузку</span></div>
+            <div class="flag-pill"><span class="flag-key">-b</span><span class="flag-val">фоновая загрузка</span></div>
+            <div class="flag-pill"><span class="flag-key">-P</span><span class="flag-val">каталог сохранения</span></div>
+            <div class="flag-pill"><span class="flag-key">-i</span><span class="flag-val">список URL из файла</span></div>
+            <div class="flag-pill"><span class="flag-key">-t/-T</span><span class="flag-val">попытки / таймаут</span></div>
+            <div class="flag-pill"><span class="flag-key">--limit-rate</span><span class="flag-val">ограничить скорость</span></div>
+            <div class="flag-pill"><span class="flag-key">--spider</span><span class="flag-val">проверка без загрузки</span></div>
+            <div class="flag-pill"><span class="flag-key">-r/-l/-np</span><span class="flag-val">рекурсия / глубина / не вверх</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">iftop / nethogs / ifstat</div>
+          <div class="cmd-theory">Кто и куда гонит трафик. <strong>iftop</strong> — скорость между парами адресов, <strong>nethogs</strong> — трафик по процессам, <strong>ifstat</strong> — суммарная скорость по интерфейсам (удобно для скриптов и логов).</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">sudo iftop <span class="flag">-nNP</span> <span class="flag">-i</span> eth0</span>              <span class="comment"># без DNS/имён портов, с портами</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo iftop <span class="flag">-i</span> eth0 <span class="flag">-f</span> 'port 443'</span>      <span class="comment"># только HTTPS</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo nethogs eth0</span>                     <span class="comment"># трафик по процессам</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo nethogs <span class="flag">-t</span> <span class="flag">-d</span> 2 <span class="flag">-c</span> 30 eth0 &gt; net.log</span>  <span class="comment"># текстовый режим в лог</span>
+<span class="prompt">$</span> <span class="cmd-text">ifstat 5</span>                              <span class="comment"># скорость по интерфейсам каждые 5с</span>
+<span class="prompt">$</span> <span class="cmd-text">ifstat <span class="flag">-i</span> eth0 1 10</span>                   <span class="comment"># 10 замеров по одному интерфейсу</span></pre>
+        </div>
+        <div class="flags-section">
+          <div class="flags-label">Ключи iftop</div>
+          <div class="flags-grid">
+            <div class="flag-pill"><span class="flag-key">-i</span><span class="flag-val">интерфейс</span></div>
+            <div class="flag-pill"><span class="flag-key">-n</span><span class="flag-val">без DNS</span></div>
+            <div class="flag-pill"><span class="flag-key">-N</span><span class="flag-val">порты числами</span></div>
+            <div class="flag-pill"><span class="flag-key">-P</span><span class="flag-val">показывать порты</span></div>
+            <div class="flag-pill"><span class="flag-key">-B</span><span class="flag-val">байты вместо бит</span></div>
+            <div class="flag-pill"><span class="flag-key">-f</span><span class="flag-val">фильтр трафика</span></div>
+          </div>
         </div>
       </div>
 
@@ -945,7 +1039,13 @@
 <span class="prompt">$</span> <span class="cmd-text">grep <span class="flag">-v</span> "DEBUG" app.log</span>               <span class="comment"># инвертировать (исключить)</span>
 <span class="prompt">$</span> <span class="cmd-text">grep <span class="flag">-E</span> "ERROR|WARN|CRITICAL" app.log</span> <span class="comment"># расширенный regex</span>
 <span class="prompt">$</span> <span class="cmd-text">grep <span class="flag">-c</span> "500" access.log</span>             <span class="comment"># подсчёт совпадений</span>
-<span class="prompt">$</span> <span class="cmd-text">grep <span class="flag">-A</span> 3 <span class="flag">-B</span> 2 "exception" app.log</span>  <span class="comment"># контекст: 3 строки после, 2 до</span></pre>
+<span class="prompt">$</span> <span class="cmd-text">grep <span class="flag">-A</span> 3 <span class="flag">-B</span> 2 "exception" app.log</span>  <span class="comment"># контекст: 3 строки после, 2 до</span>
+<span class="prompt">$</span> <span class="cmd-text">grep <span class="flag">-C</span> 3 "exception" app.log</span>        <span class="comment"># по 3 строки до и после</span>
+<span class="prompt">$</span> <span class="cmd-text">grep <span class="flag">-o</span>E 'GET [^ ]+' access.log</span>       <span class="comment"># только совпавший фрагмент</span>
+<span class="prompt">$</span> <span class="cmd-text">grep <span class="flag">-P</span> '\d{1,3}(\.\d{1,3}){3}' app.log</span>  <span class="comment"># PCRE (lookahead и т.п.)</span>
+<span class="prompt">$</span> <span class="cmd-text">grep <span class="flag">-l</span> "error" /var/log/*.log</span>       <span class="comment"># только имена файлов с совпадением</span>
+<span class="prompt">$</span> <span class="cmd-text">grep <span class="flag">--color=always</span> -iE 'failed|error' /var/log/syslog</span>  <span class="comment"># подсветка совпадений</span>
+<span class="prompt">$</span> <span class="cmd-text">tail <span class="flag">-F</span> app.log | grep <span class="flag">--line-buffered</span> -iE 'failed|error'</span>  <span class="comment"># live-фильтр без задержек</span></pre>
         </div>
         <div class="flags-section">
           <div class="flags-label">Ключи</div>
@@ -957,6 +1057,11 @@
             <div class="flag-pill"><span class="flag-key">-c</span><span class="flag-val">подсчёт строк</span></div>
             <div class="flag-pill"><span class="flag-key">-n</span><span class="flag-val">номер строки</span></div>
             <div class="flag-pill"><span class="flag-key">-A/-B</span><span class="flag-val">контекст после/до</span></div>
+            <div class="flag-pill"><span class="flag-key">-C N</span><span class="flag-val">контекст с обеих сторон</span></div>
+            <div class="flag-pill"><span class="flag-key">-o</span><span class="flag-val">только совпадение</span></div>
+            <div class="flag-pill"><span class="flag-key">-P</span><span class="flag-val">PCRE</span></div>
+            <div class="flag-pill"><span class="flag-key">--line-buffered</span><span class="flag-val">живой вывод в pipe</span></div>
+            <div class="flag-pill"><span class="flag-key">--color</span><span class="flag-val">подсветка</span></div>
             <div class="flag-pill"><span class="flag-key">-l</span><span class="flag-val">только имена файлов</span></div>
           </div>
         </div>
@@ -1071,6 +1176,8 @@
 <span class="prompt">$</span> <span class="cmd-text">tail <span class="flag">-f</span> a.log b.log</span>                  <span class="comment"># несколько файлов разом</span>
 <span class="prompt">$</span> <span class="cmd-text">head <span class="flag">-20</span> config.yaml</span>               <span class="comment"># первые 20 строк</span>
 <span class="prompt">$</span> <span class="cmd-text">less <span class="flag">+G</span> app.log</span>                    <span class="comment"># открыть в конце файла</span>
+<span class="prompt">$</span> <span class="cmd-text">tail <span class="flag">-n</span> 100 <span class="flag">-F</span> app.log | grep <span class="flag">--line-buffered</span> <span class="flag">--color=always</span> -iE 'failed|error'</span>  <span class="comment"># ежедневная диагностика</span>
+<span class="prompt">$</span> <span class="cmd-text">tail <span class="flag">-F</span> app.log | grep <span class="flag">--line-buffered</span> -iE 'error' | tee <span class="flag">-a</span> errors.log</span>  <span class="comment"># и смотреть, и копить</span>
 <span class="output-text">  # less: /pattern — поиск, n — следующее, G — в конец, g — в начало, &amp;ERROR — фильтр</span></pre>
         </div>
         <div class="flags-section">
@@ -1081,6 +1188,22 @@
             <div class="flag-pill"><span class="flag-key">-F</span><span class="flag-val">следить + reopen при ротации</span></div>
             <div class="flag-pill"><span class="flag-key">-c</span><span class="flag-val">по байтам</span></div>
           </div>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">jq / watch</div>
+          <div class="cmd-theory"><strong>jq</strong> — разбор JSON в командной строке: API-ответы, логи в JSON, конфиги. <strong>watch</strong> — циклический запуск команды с обновлением экрана (мониторинг «глазами» без htop).</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">curl <span class="flag">-sS</span> https://api/users | jq '.'</span>        <span class="comment"># красиво отформатировать JSON</span>
+<span class="prompt">$</span> <span class="cmd-text">jq <span class="flag">-r</span> '.items[].name' response.json</span>      <span class="comment"># вытащить поле (raw, без кавычек)</span>
+<span class="prompt">$</span> <span class="cmd-text">jq 'select(.status == "error")' app.jsonl</span>  <span class="comment"># фильтр по полю</span>
+<span class="prompt">$</span> <span class="cmd-text">jq <span class="flag">-c</span> '{ts, cpu: .metrics.cpu}' history.jsonl</span>  <span class="comment"># компактный JSON из потока</span>
+<span class="prompt">$</span> <span class="cmd-text">watch <span class="flag">-n</span> 2 'free -h; uptime'</span>          <span class="comment"># обновлять каждые 2 секунды</span>
+<span class="prompt">$</span> <span class="cmd-text">watch <span class="flag">-d</span> 'ss <span class="flag">-s</span>'</span>                      <span class="comment"># подсветить изменения</span></pre>
         </div>
       </div>
 
@@ -1146,9 +1269,12 @@
           <pre><span class="prompt">$</span> <span class="cmd-text">sudo systemctl restart nginx</span>          <span class="comment"># выполнить как root</span>
 <span class="prompt">$</span> <span class="cmd-text">sudo <span class="flag">-u</span> postgres psql</span>               <span class="comment"># выполнить как другой пользователь</span>
 <span class="prompt">$</span> <span class="cmd-text">sudo <span class="flag">-l</span></span>                              <span class="comment"># что мне разрешено через sudo</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo visudo</span>                          <span class="comment"># править /etc/sudoers (с проверкой синтаксиса)</span>
 <span class="prompt">$</span> <span class="cmd-text">useradd <span class="flag">-m</span> <span class="flag">-s</span> /bin/bash deploy</span>      <span class="comment"># создать пользователя с home</span>
 <span class="prompt">$</span> <span class="cmd-text">usermod <span class="flag">-aG</span> docker $USER</span>           <span class="comment"># добавить в группу docker</span>
-<span class="prompt">$</span> <span class="cmd-text">passwd deploy</span>                        <span class="comment"># задать пароль</span></pre>
+<span class="prompt">$</span> <span class="cmd-text">passwd deploy</span>                        <span class="comment"># задать пароль</span>
+<span class="prompt">$</span> <span class="cmd-text">id deploy</span>                            <span class="comment"># UID/GID и все группы</span>
+<span class="prompt">$</span> <span class="cmd-text">userdel <span class="flag">-r</span> deploy</span>                    <span class="comment"># удалить вместе с home</span></pre>
         </div>
         <div class="flags-section">
           <div class="flags-label">Ключи useradd/usermod</div>
@@ -1217,6 +1343,71 @@
       <span><strong>Кейс:</strong> "Юзер в группе <code>docker</code>, но <code>docker ps</code> говорит permission denied — почему?" Группы добавляются в сессию <em>при логине</em>, текущая bash не знает. Решения: <code>newgrp docker</code>, <code>su - $USER</code>, или перелогиниться. Проверить: <code>id</code> (новые группы) vs <code>groups</code> (сессии).</span>
     </div>
   </div>
+  <!-- ПАКЕТЫ -->
+  <div class="category c1" id="cat-pkg">
+    <div class="cat-header">
+      <div class="cat-icon">📦</div>
+      <div>
+        <div class="cat-title">Пакеты и репозитории</div>
+        <div class="cat-desc">apt и dpkg — установка, обновление и аудит пакетов в Ubuntu/Debian</div>
+      </div>
+    </div>
+    <div class="commands">
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">apt</div>
+          <div class="cmd-theory">Высокоуровневый пакетный менеджер Debian/Ubuntu. <code>update</code> обновляет <em>индекс</em> репозиториев (не пакеты!), <code>upgrade</code> — сами пакеты. <code>remove</code> оставляет конфиги, <code>purge</code> удаляет и их. <code>--dry-run</code> показывает, что произойдёт, без изменений.</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">sudo apt update</span>                     <span class="comment"># обновить индекс пакетов</span>
+<span class="prompt">$</span> <span class="cmd-text">apt list <span class="flag">--upgradable</span></span>              <span class="comment"># что доступно для обновления</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo apt upgrade</span>                    <span class="comment"># установить новые версии</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo apt install nginx curl wget tcpdump mtr-tiny dnsutils sysstat htop</span>
+<span class="prompt">$</span> <span class="cmd-text">apt show nginx</span>                      <span class="comment"># описание, версия, зависимости</span>
+<span class="prompt">$</span> <span class="cmd-text">apt search nginx</span>                    <span class="comment"># поиск пакета</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo apt remove nginx</span>               <span class="comment"># удалить, конфиги остаются</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo apt purge nginx</span>                <span class="comment"># удалить вместе с конфигами</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo apt autoremove <span class="flag">--dry-run</span></span>      <span class="comment"># что удалится как лишнее</span></pre>
+        </div>
+        <div class="flags-section">
+          <div class="flags-label">Ключи</div>
+          <div class="flags-grid">
+            <div class="flag-pill"><span class="flag-key">update</span><span class="flag-val">индекс репозиториев</span></div>
+            <div class="flag-pill"><span class="flag-key">upgrade</span><span class="flag-val">обновить пакеты</span></div>
+            <div class="flag-pill"><span class="flag-key">install</span><span class="flag-val">установить</span></div>
+            <div class="flag-pill"><span class="flag-key">remove/purge</span><span class="flag-val">удалить (+конфиги)</span></div>
+            <div class="flag-pill"><span class="flag-key">-y</span><span class="flag-val">без подтверждения</span></div>
+            <div class="flag-pill"><span class="flag-key">--dry-run</span><span class="flag-val">симуляция</span></div>
+            <div class="flag-pill"><span class="flag-key">autoremove</span><span class="flag-val">убрать лишние зависимости</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">dpkg</div>
+          <div class="cmd-theory">Низкоуровневый менеджер пакетов: ставит локальные <code>.deb</code> и показывает, что установлено. Зависимости сам не тянет — для починки <code>sudo apt install -f</code>.</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">dpkg <span class="flag">-l</span></span>                            <span class="comment"># список установленных пакетов</span>
+<span class="prompt">$</span> <span class="cmd-text">dpkg <span class="flag">-l</span> | grep ^ii | wc <span class="flag">-l</span></span>       <span class="comment"># сколько установлено</span>
+<span class="prompt">$</span> <span class="cmd-text">dpkg <span class="flag">-L</span> nginx</span>                       <span class="comment"># какие файлы принадлежат пакету</span>
+<span class="prompt">$</span> <span class="cmd-text">dpkg <span class="flag">-S</span> /usr/sbin/sshd</span>              <span class="comment"># какой пакет владеет файлом</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo dpkg <span class="flag">-i</span> package.deb</span>            <span class="comment"># установить локальный .deb</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo apt install <span class="flag">-f</span></span>                  <span class="comment"># починить зависимости</span></pre>
+        </div>
+      </div>
+
+    </div>
+    <div class="tip">
+      <span class="tip-icon">💡</span>
+      <span>Классика интервью: <code>apt update</code> vs <code>apt upgrade</code>. <code>update</code> скачивает <em>списки</em> пакетов из репозиториев, <code>upgrade</code> устанавливает новые версии. Без <code>update</code> сервер «не видит» свежие пакеты. А <code>remove</code> vs <code>purge</code> — сохранить или удалить конфиги.</span>
+    </div>
+  </div>
+
   <!-- 6. ДИСК И СИСТЕМНЫЕ РЕСУРСЫ -->
   <div class="category c6" id="cat-disk">
     <div class="cat-header">
@@ -1236,10 +1427,14 @@
         <div class="code-section">
           <div class="code-label">Примеры</div>
           <pre><span class="prompt">$</span> <span class="cmd-text">df <span class="flag">-h</span></span>                              <span class="comment"># место на всех разделах</span>
+<span class="prompt">$</span> <span class="cmd-text">df <span class="flag">-hT</span></span>                             <span class="comment"># + тип файловой системы</span>
+<span class="prompt">$</span> <span class="cmd-text">df <span class="flag">-i</span></span>                              <span class="comment"># inode: кончились — новые файлы не создать</span>
 <span class="prompt">$</span> <span class="cmd-text">df <span class="flag">-h</span> <span class="path">/var</span></span>                        <span class="comment"># конкретный раздел</span>
 <span class="prompt">$</span> <span class="cmd-text">du <span class="flag">-sh</span> <span class="path">/var/log/</span></span>                 <span class="comment"># размер папки логов</span>
 <span class="prompt">$</span> <span class="cmd-text">du <span class="flag">-h</span> <span class="flag">--max-depth=1</span> <span class="path">/var/</span></span>      <span class="comment"># топ папок в /var</span>
-<span class="prompt">$</span> <span class="cmd-text">du <span class="flag">-sh</span> * | sort <span class="flag">-rh</span> | head -10</span>  <span class="comment"># топ-10 папок по размеру</span></pre>
+<span class="prompt">$</span> <span class="cmd-text">sudo du <span class="flag">-xhd1</span> <span class="path">/var</span> | sort <span class="flag">-h</span></span>     <span class="comment"># без перехода на другие ФС</span>
+<span class="prompt">$</span> <span class="cmd-text">du <span class="flag">-sh</span> * | sort <span class="flag">-rh</span> | head -10</span>  <span class="comment"># топ-10 папок по размеру</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo lsof <span class="flag">+L1</span></span>                      <span class="comment"># удалённые, но открытые файлы (держат место)</span></pre>
         </div>
         <div class="flags-section">
           <div class="flags-label">Ключи</div>
@@ -1249,6 +1444,21 @@
             <div class="flag-pill"><span class="flag-key">--max-depth</span><span class="flag-val">глубина рекурсии</span></div>
             <div class="flag-pill"><span class="flag-key">-i</span><span class="flag-val">inodes (df)</span></div>
           </div>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">ncdu</div>
+          <div class="cmd-theory">Интерактивный анализ занятого места: навигация по каталогам, сортировка, удаление прямо из интерфейса. Быстрее и удобнее, чем цепочка <code>du | sort</code>, когда надо понять «кто съел диск».</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">sudo ncdu <span class="flag">-x</span> <span class="path">/</span></span>                    <span class="comment"># без перехода на другие ФС</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo ncdu <span class="path">/var/log</span></span>               <span class="comment"># конкретный каталог</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo ncdu <span class="flag">-o</span> scan.json <span class="path">/</span></span>          <span class="comment"># сохранить скан в файл</span>
+<span class="prompt">$</span> <span class="cmd-text">ncdu <span class="flag">-f</span> scan.json</span>                  <span class="comment"># открыть сохранённый скан</span>
+<span class="output-text">  # клавиши: Enter — войти, d — удалить, s — сортировка, ? — помощь, q — выход</span></pre>
         </div>
       </div>
 
@@ -1411,8 +1621,8 @@
 <span class="prompt">$</span> <span class="cmd-text">ssh-copy-id <span class="flag">-i</span> ~/.ssh/id_ed25519.pub user@server</span>  <span class="comment"># залить ключ</span>
 <span class="prompt">$</span> <span class="cmd-text">ssh-keygen <span class="flag">-t</span> ed25519 <span class="flag">-C</span> "deploy@2026"</span>     <span class="comment"># создать ключ (ed25519 быстрее RSA)</span>
 <span class="prompt">$</span> <span class="cmd-text">scp file.tar.gz user@server:<span class="path">/tmp/</span></span>      <span class="comment"># скопировать файл на сервер</span>
-<span class="prompt">$</span> <span class="cmd-text">rsync <span class="flag">-avz</span> <span class="flag">--delete</span> <span class="path">/src/</span> user@srv:<span class="path">/dst/</span>  <span class="comment"># синхронизация</span>
-<span class="prompt">$</span> <span class="cmd-text">rsync <span class="flag">-avz</span> <span class="flag">--exclude='node_modules'</span> <span class="flag">--dry-run</span> <span class="path">/src/</span> srv:<span class="path">/dst/</span>  <span class="comment"># тест</span>
+<span class="prompt">$</span> <span class="cmd-text">rsync <span class="flag">-avz</span> <span class="flag">--delete</span> <span class="path">/src/</span> user@srv:<span class="path">/dst/</span></span>  <span class="comment"># синхронизация</span>
+<span class="prompt">$</span> <span class="cmd-text">rsync <span class="flag">-avz</span> <span class="flag">--exclude='node_modules'</span> <span class="flag">--dry-run</span> <span class="path">/src/</span> srv:<span class="path">/dst/</span></span>  <span class="comment"># тест</span>
 <span class="prompt">$</span> <span class="cmd-text">rsync <span class="flag">-avz</span> <span class="flag">-e</span> "ssh -i key.pem" <span class="path">/local/</span> srv:<span class="path">/remote/</span></span></pre>
         </div>
         <div class="flags-section">
@@ -1492,6 +1702,275 @@
   </div>
 
 
+  <!-- DOCKER -->
+  <div class="category c2" id="cat-docker">
+    <div class="cat-header">
+      <div class="cat-icon">🐳</div>
+      <div>
+        <div class="cat-title">Docker и Docker Compose</div>
+        <div class="cat-desc">Контейнеры, образы, тома, сети и многоконтейнерные приложения</div>
+      </div>
+    </div>
+    <div class="commands">
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">docker ps / run / exec</div>
+          <div class="cmd-theory">Жизненный цикл контейнера. <strong>Образ</strong> — шаблон ФС, <strong>контейнер</strong> — экземпляр образа. <code>run -d</code> — в фон, <code>--rm</code> — удалить после выхода, <code>--restart unless-stopped</code> — политика перезапуска. Порт публикуется как <code>HOST:CONTAINER</code>.</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">docker ps</span>                            <span class="comment"># запущенные контейнеры</span>
+<span class="prompt">$</span> <span class="cmd-text">docker ps <span class="flag">-a</span></span>                         <span class="comment"># включая остановленные</span>
+<span class="prompt">$</span> <span class="cmd-text">docker ps <span class="flag">--filter</span> status=exited</span>     <span class="comment"># только упавшие/остановленные</span>
+<span class="prompt">$</span> <span class="cmd-text">docker run <span class="flag">-d</span> <span class="flag">--name</span> web <span class="flag">-p</span> 127.0.0.1:8080:80 nginx:alpine</span>
+<span class="prompt">$</span> <span class="cmd-text">docker run <span class="flag">--rm</span> <span class="flag">-it</span> alpine sh</span>       <span class="comment"># одноразовый контейнер</span>
+<span class="prompt">$</span> <span class="cmd-text">docker start|stop|restart web</span>        <span class="comment"># управление</span>
+<span class="prompt">$</span> <span class="cmd-text">docker stop <span class="flag">-t</span> 30 web</span>                <span class="comment"># 30с на graceful shutdown</span>
+<span class="prompt">$</span> <span class="cmd-text">docker exec <span class="flag">-it</span> web sh</span>               <span class="comment"># шелл внутри контейнера</span>
+<span class="prompt">$</span> <span class="cmd-text">docker exec web nginx <span class="flag">-t</span></span>             <span class="comment"># проверить конфиг</span>
+<span class="prompt">$</span> <span class="cmd-text">docker logs <span class="flag">-f</span> <span class="flag">--tail</span> 100 web</span>       <span class="comment"># логи в реальном времени</span>
+<span class="prompt">$</span> <span class="cmd-text">docker logs <span class="flag">--since</span> 30m <span class="flag">-t</span> web</span>       <span class="comment"># за 30 минут, с метками времени</span>
+<span class="prompt">$</span> <span class="cmd-text">docker inspect web</span>                    <span class="comment"># полная информация (JSON)</span>
+<span class="prompt">$</span> <span class="cmd-text">docker inspect <span class="flag">-f</span> '{{.State.Status}}' web</span>
+<span class="prompt">$</span> <span class="cmd-text">docker stats <span class="flag">--no-stream</span></span>            <span class="comment"># CPU/RAM/IO по контейнерам</span>
+<span class="prompt">$</span> <span class="cmd-text">docker top web</span>                        <span class="comment"># процессы контейнера на хосте</span>
+<span class="prompt">$</span> <span class="cmd-text">docker cp web:/etc/nginx/nginx.conf ./nginx.conf</span>
+<span class="prompt">$</span> <span class="cmd-text">docker rm <span class="flag">-f</span> web</span>                     <span class="comment"># удалить контейнер</span></pre>
+        </div>
+        <div class="flags-section">
+          <div class="flags-label">Ключи docker run</div>
+          <div class="flags-grid">
+            <div class="flag-pill"><span class="flag-key">-d</span><span class="flag-val">фоновый режим</span></div>
+            <div class="flag-pill"><span class="flag-key">--name</span><span class="flag-val">имя контейнера</span></div>
+            <div class="flag-pill"><span class="flag-key">-p</span><span class="flag-val">HOST:CONTAINER</span></div>
+            <div class="flag-pill"><span class="flag-key">-v / --mount</span><span class="flag-val">том или bind mount</span></div>
+            <div class="flag-pill"><span class="flag-key">-e / --env-file</span><span class="flag-val">переменные окружения</span></div>
+            <div class="flag-pill"><span class="flag-key">--network</span><span class="flag-val">сеть</span></div>
+            <div class="flag-pill"><span class="flag-key">--restart</span><span class="flag-val">политика перезапуска</span></div>
+            <div class="flag-pill"><span class="flag-key">--memory</span><span class="flag-val">лимит RAM</span></div>
+            <div class="flag-pill"><span class="flag-key">--cpus</span><span class="flag-val">лимит CPU</span></div>
+            <div class="flag-pill"><span class="flag-key">--rm</span><span class="flag-val">удалить после выхода</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">docker build / image</div>
+          <div class="cmd-theory">Сборка и публикация образов. <code>-t</code> — тег, <code>-f</code> — свой Dockerfile, <code>--no-cache</code> — не использовать кэш слоёв, <code>.</code> — контекст сборки. Для production фиксируйте версии и digest.</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">docker pull nginx:alpine</span>             <span class="comment"># скачать образ</span>
+<span class="prompt">$</span> <span class="cmd-text">docker image ls</span>                      <span class="comment"># локальные образы</span>
+<span class="prompt">$</span> <span class="cmd-text">docker build <span class="flag">-t</span> myapp:1.0 .</span>          <span class="comment"># собрать образ</span>
+<span class="prompt">$</span> <span class="cmd-text">docker build <span class="flag">--no-cache</span> <span class="flag">-f</span> Dockerfile.prod <span class="flag">-t</span> myapp:prod .</span>
+<span class="prompt">$</span> <span class="cmd-text">docker history myapp:1.0</span>              <span class="comment"># слои и их размер</span>
+<span class="prompt">$</span> <span class="cmd-text">docker tag myapp:1.0 registry.example.com/myapp:1.0</span>
+<span class="prompt">$</span> <span class="cmd-text">docker push registry.example.com/myapp:1.0</span>  <span class="comment"># после docker login</span>
+<span class="prompt">$</span> <span class="cmd-text">docker save <span class="flag">-o</span> myapp.tar myapp:1.0</span>  <span class="comment"># образ в файл</span>
+<span class="prompt">$</span> <span class="cmd-text">docker load <span class="flag">-i</span> myapp.tar</span>            <span class="comment"># загрузить образ из файла</span>
+<span class="prompt">$</span> <span class="cmd-text">docker image prune <span class="flag">-a</span></span>              <span class="comment"># удалить неиспользуемые образы</span></pre>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Dockerfile</div>
+          <pre><span class="comment">FROM</span> <span class="cmd-text">nginx:alpine</span>
+<span class="comment">COPY</span> <span class="cmd-text">./public/ /usr/share/nginx/html/</span>
+<span class="comment">EXPOSE</span> <span class="cmd-text">80</span>
+<span class="output-text">  # EXPOSE документирует порт, но не публикует его на хосте</span></pre>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">volumes / networks / prune</div>
+          <div class="cmd-theory">Данные и связи. Именованный volume переживает контейнер, bind mount даёт доступ к файлам хоста (<code>:ro</code> — только чтение). В пользовательской сети контейнеры находят друг друга по имени. <code>prune</code> удаляет неиспользуемое — сначала проверьте, что затронет.</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">docker volume create webdata</span>         <span class="comment"># создать том</span>
+<span class="prompt">$</span> <span class="cmd-text">docker volume ls / inspect webdata</span>   <span class="comment"># список / детали</span>
+<span class="prompt">$</span> <span class="cmd-text">docker network create appnet</span>         <span class="comment"># пользовательская сеть</span>
+<span class="prompt">$</span> <span class="cmd-text">docker run <span class="flag">-d</span> <span class="flag">--name</span> web2 <span class="flag">--network</span> appnet <span class="flag">-v</span> webdata:/data nginx:alpine</span>
+<span class="prompt">$</span> <span class="cmd-text">docker run <span class="flag">--rm</span> <span class="flag">-v</span> "$PWD":/data:ro alpine ls <span class="flag">-la</span> /data</span>  <span class="comment"># bind mount ro</span>
+<span class="prompt">$</span> <span class="cmd-text">docker run <span class="flag">--rm</span> <span class="flag">--network</span> appnet curlimages/curl http://web2/</span>
+<span class="prompt">$</span> <span class="cmd-text">docker system df <span class="flag">-v</span></span>                 <span class="comment"># сколько занимают контейнеры/образы/тома</span>
+<span class="prompt">$</span> <span class="cmd-text">docker container prune</span>               <span class="comment"># удалить остановленные</span>
+<span class="prompt">$</span> <span class="cmd-text">docker system prune <span class="flag">-a</span> <span class="flag">--volumes</span></span>     <span class="comment"># ОПАСНО: снесёт и данные</span></pre>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">docker compose</div>
+          <div class="cmd-theory">Многоконтейнерное приложение в одном YAML. Современная команда — <code>docker compose</code> (V2), старая — <code>docker-compose</code>. <code>restart</code> не применяет изменения YAML — используйте <code>up -d</code>. <code>down -v</code> уничтожает данные томов.</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">compose.yaml</div>
+          <pre><span class="cmd-text">services:</span>
+<span class="cmd-text">  web:</span>
+<span class="cmd-text">    image: nginx:alpine</span>
+<span class="cmd-text">    ports: ['127.0.0.1:8080:80']</span>
+<span class="cmd-text">    volumes: ['./public:/usr/share/nginx/html:ro']</span>
+<span class="cmd-text">    restart: unless-stopped</span>
+<span class="cmd-text">    depends_on:</span>
+<span class="cmd-text">      redis: {condition: service_healthy}</span>
+<span class="cmd-text">  redis:</span>
+<span class="cmd-text">    image: redis:7-alpine</span>
+<span class="cmd-text">    volumes: ['redis_data:/data']</span>
+<span class="cmd-text">    healthcheck:</span>
+<span class="cmd-text">      test: [CMD, redis-cli, ping]</span>
+<span class="cmd-text">      interval: 10s</span>
+<span class="cmd-text">      timeout: 3s</span>
+<span class="cmd-text">      retries: 5</span>
+<span class="cmd-text">volumes:</span>
+<span class="cmd-text">  redis_data:</span></pre>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Команды</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">docker compose config <span class="flag">-q</span></span>            <span class="comment"># проверить YAML</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose up <span class="flag">-d</span></span>                 <span class="comment"># поднять в фоне</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose up <span class="flag">-d</span> <span class="flag">--build</span></span>         <span class="comment"># пересобрать и поднять</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose ps <span class="flag">-a</span></span>                 <span class="comment"># статус сервисов</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose logs <span class="flag">-f</span> <span class="flag">--tail</span> 100 web</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose exec web sh</span>           <span class="comment"># шелл в сервисе</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose exec redis redis-cli ping</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose run <span class="flag">--rm</span> web nginx <span class="flag">-t</span></span>  <span class="comment"># одноразовый запуск</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose restart web</span>            <span class="comment"># рестарт сервиса</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose pull</span>                   <span class="comment"># обновить образы</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose up <span class="flag">-d</span> <span class="flag">--force-recreate</span></span>  <span class="comment"># применить новый YAML</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose down</span>                   <span class="comment"># остановить (тома сохраняются)</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose down <span class="flag">-v</span></span>                <span class="comment"># ОПАСНО: удалить и тома</span>
+<span class="prompt">$</span> <span class="cmd-text">docker compose <span class="flag">-f</span> compose.yaml <span class="flag">-p</span> myproject ps</span></pre>
+        </div>
+        <div class="flags-section">
+          <div class="flags-label">Ключи</div>
+          <div class="flags-grid">
+            <div class="flag-pill"><span class="flag-key">-f</span><span class="flag-val">файл конфигурации</span></div>
+            <div class="flag-pill"><span class="flag-key">-p</span><span class="flag-val">имя проекта</span></div>
+            <div class="flag-pill"><span class="flag-key">up -d</span><span class="flag-val">запустить в фоне</span></div>
+            <div class="flag-pill"><span class="flag-key">--build</span><span class="flag-val">собрать перед запуском</span></div>
+            <div class="flag-pill"><span class="flag-key">--force-recreate</span><span class="flag-val">пересоздать</span></div>
+            <div class="flag-pill"><span class="flag-key">--no-deps</span><span class="flag-val">не трогать зависимости</span></div>
+            <div class="flag-pill"><span class="flag-key">run --rm</span><span class="flag-val">одноразовый контейнер</span></div>
+            <div class="flag-pill"><span class="flag-key">down -v</span><span class="flag-val">удалить тома</span></div>
+            <div class="flag-pill"><span class="flag-key">--remove-orphans</span><span class="flag-val">убрать лишние контейнеры</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">kubectl (минимум)</div>
+          <div class="cmd-theory">Оркестратор — следующий шаг после Docker. Для <code>kubectl top</code> нужен Metrics Server, иначе команда вернёт ошибку. Namespace указывается через <code>-n</code>.</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">kubectl get nodes</span>                    <span class="comment"># узлы кластера</span>
+<span class="prompt">$</span> <span class="cmd-text">kubectl get pods <span class="flag">-A</span></span>                 <span class="comment"># поды во всех namespace</span>
+<span class="prompt">$</span> <span class="cmd-text">kubectl describe pod POD <span class="flag">-n</span> NS</span>       <span class="comment"># события и причины падений</span>
+<span class="prompt">$</span> <span class="cmd-text">kubectl logs POD <span class="flag">-n</span> NS <span class="flag">--tail</span>=100</span>  <span class="comment"># логи пода</span>
+<span class="prompt">$</span> <span class="cmd-text">kubectl top pods <span class="flag">-A</span></span>                  <span class="comment"># CPU/RAM (нужен Metrics Server)</span></pre>
+        </div>
+      </div>
+
+    </div>
+    <div class="warn-box">
+      <span class="tip-icon">⚠️</span>
+      <span>Членство в группе <code>docker</code> фактически равно root-доступу: через контейнер можно смонтировать <code>/</code> хоста. Не выдавайте его кому попало. <code>docker system prune -a --volumes</code> удаляет данные без подтверждения.</span>
+    </div>
+    <div class="case-box">
+      <span class="tip-icon">🎤</span>
+      <span><strong>Кейс:</strong> «Контейнер в статусе <code>Exited (137)</code> — что это?» 137 = 128 + 9, процесс убит SIGKILL — почти всегда OOM-killer или <code>docker stop</code> по таймауту. Проверьте <code>docker inspect -f '{{.State.OOMKilled}}' c</code> и <code>docker stats</code>, при необходимости поднимите <code>--memory</code>.</span>
+    </div>
+  </div>
+
+  <!-- GIT -->
+  <div class="category c1" id="cat-git">
+    <div class="cat-header">
+      <div class="cat-icon">🔧</div>
+      <div>
+        <div class="cat-title">Git и CI/CD</div>
+        <div class="cat-desc">Ежедневный workflow, отмена изменений и типовой пайплайн деплоя</div>
+      </div>
+    </div>
+    <div class="commands">
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">git (workflow)</div>
+          <div class="cmd-theory">Базовая работа: <code>switch -c</code> создаёт ветку, <code>--cached</code> показывает staged-изменения, <code>-u</code> связывает ветку с удалённой, <code>--ff-only</code> запрещает неявный merge. <code>revert</code> отменяет коммит новым коммитом, не переписывая историю.</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">git clone https://github.com/user/repo.git</span>
+<span class="prompt">$</span> <span class="cmd-text">git status <span class="flag">-sb</span></span>                    <span class="comment"># краткий статус + ветка</span>
+<span class="prompt">$</span> <span class="cmd-text">git switch <span class="flag">-c</span> feature/new-api</span>      <span class="comment"># создать и переключиться</span>
+<span class="prompt">$</span> <span class="cmd-text">git diff</span>                            <span class="comment"># незастейдженные изменения</span>
+<span class="prompt">$</span> <span class="cmd-text">git add src/</span>                        <span class="comment"># в индекс</span>
+<span class="prompt">$</span> <span class="cmd-text">git diff <span class="flag">--cached</span></span>                  <span class="comment"># что уйдёт в коммит</span>
+<span class="prompt">$</span> <span class="cmd-text">git commit <span class="flag">-m</span> 'Add API'</span>
+<span class="prompt">$</span> <span class="cmd-text">git push <span class="flag">-u</span> origin feature/new-api</span>
+<span class="prompt">$</span> <span class="cmd-text">git fetch <span class="flag">--prune</span></span>                  <span class="comment"># обновить ссылки, убрать исчезнувшие</span>
+<span class="prompt">$</span> <span class="cmd-text">git pull <span class="flag">--ff-only</span></span>                  <span class="comment"># только fast-forward</span>
+<span class="prompt">$</span> <span class="cmd-text">git log <span class="flag">--oneline</span> <span class="flag">--graph</span> <span class="flag">--all</span></span>
+<span class="prompt">$</span> <span class="cmd-text">git revert COMMIT_ID</span>                 <span class="comment"># отменить опубликованный коммит</span></pre>
+        </div>
+        <div class="flags-section">
+          <div class="flags-label">Ключи</div>
+          <div class="flags-grid">
+            <div class="flag-pill"><span class="flag-key">switch -c</span><span class="flag-val">новая ветка</span></div>
+            <div class="flag-pill"><span class="flag-key">add -p</span><span class="flag-val">интерактивно по кускам</span></div>
+            <div class="flag-pill"><span class="flag-key">commit --amend</span><span class="flag-val">дописать в последний коммит</span></div>
+            <div class="flag-pill"><span class="flag-key">fetch --prune</span><span class="flag-val">чистка удалённых веток</span></div>
+            <div class="flag-pill"><span class="flag-key">pull --ff-only</span><span class="flag-val">без неявного merge</span></div>
+            <div class="flag-pill"><span class="flag-key">revert</span><span class="flag-val">отмена без перезаписи истории</span></div>
+            <div class="flag-pill"><span class="flag-key">reflog</span><span class="flag-val">журнал HEAD — спасение</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">git reset / restore / clean</div>
+          <div class="cmd-theory">Отмена «назад». <code>reset</code> двигает ветку и индекс, <code>restore --staged</code> только убирает из индекса, <code>clean</code> удаляет неотслеживаемые файлы. <strong>Важно:</strong> <code>reset --hard</code> и <code>push --force</code> уничтожают изменения — только с пониманием последствий.</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">git reset</span>                            <span class="comment"># убрать всё из индекса (файлы на диске остаются)</span>
+<span class="prompt">$</span> <span class="cmd-text">git restore <span class="flag">--staged</span> .</span>              <span class="comment"># современный аналог reset</span>
+<span class="prompt">$</span> <span class="cmd-text">git reset <span class="flag">--mixed</span> HEAD~1</span>            <span class="comment"># отменить коммит, изменения оставить</span>
+<span class="prompt">$</span> <span class="cmd-text">git reset <span class="flag">--soft</span> HEAD~1</span>             <span class="comment"># отменить коммит, оставить в индексе</span>
+<span class="prompt">$</span> <span class="cmd-text">git reset <span class="flag">--hard</span> HEAD</span>                <span class="comment"># ОПАСНО: выбросить все изменения</span>
+<span class="prompt">$</span> <span class="cmd-text">git clean <span class="flag">-nd</span></span>                      <span class="comment"># показать, что будет удалено</span>
+<span class="prompt">$</span> <span class="cmd-text">git clean <span class="flag">-fd</span></span>                      <span class="comment"># удалить неотслеживаемые файлы/папки</span>
+<span class="prompt">$</span> <span class="cmd-text">git rm path/to/file</span>                  <span class="comment"># удалить из репозитория и с диска</span>
+<span class="prompt">$</span> <span class="cmd-text">git rm <span class="flag">--cached</span> path/to/file</span>        <span class="comment"># перестать отслеживать, оставить на диске</span>
+<span class="output-text">  # после git rm --cached не забудьте добавить путь в .gitignore</span></pre>
+        </div>
+        <div class="table-wrap" style="margin:12px 0 0;border:none;">
+          <table>
+            <thead><tr><th>Задача</th><th>Команда</th></tr></thead>
+            <tbody>
+              <tr><td>Убрать всё из индекса</td><td><code>git reset</code></td></tr>
+              <tr><td>Убрать один файл из индекса</td><td><code>git restore --staged path</code></td></tr>
+              <tr><td>Отменить коммит, сохранив файлы</td><td><code>git reset --mixed HEAD~1</code></td></tr>
+              <tr><td>Отменить коммит, сохранив индекс</td><td><code>git reset --soft HEAD~1</code></td></tr>
+              <tr><td>Прекратить отслеживание файла</td><td><code>git rm --cached path</code></td></tr>
+              <tr><td>Отменить опубликованный коммит</td><td><code>git revert HEAD</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+    <div class="tip">
+      <span class="tip-icon">💡</span>
+      <span>Типовой CI/CD-пайплайн: <strong>tests → build образа → push в registry → deploy → healthcheck</strong>. Если CI сломался после <code>git push</code>, сначала читайте лог упавшего шага, а не перезапускайте пайплайн наугад.</span>
+    </div>
+  </div>
+
   <!-- 8. ADVANCED DEBUGGING -->
   <div class="category c2" id="cat-debug">
     <div class="cat-header">
@@ -1514,7 +1993,41 @@
 <span class="prompt">$</span> <span class="cmd-text">journalctl <span class="flag">-u</span> nginx <span class="flag">-f</span></span>              <span class="comment"># live logs</span>
 <span class="prompt">$</span> <span class="cmd-text">journalctl <span class="flag">--since</span> "1 hour ago"</span>   <span class="comment"># за последний час</span>
 <span class="prompt">$</span> <span class="cmd-text">journalctl <span class="flag">-p</span> err</span>                  <span class="comment"># только ошибки</span>
-<span class="prompt">$</span> <span class="cmd-text">journalctl <span class="flag">-b</span> <span class="flag">-1</span></span>                  <span class="comment"># предыдущий boot</span></pre>
+<span class="prompt">$</span> <span class="cmd-text">journalctl <span class="flag">-b</span> <span class="flag">-1</span></span>                  <span class="comment"># предыдущий boot</span>
+<span class="prompt">$</span> <span class="cmd-text">journalctl <span class="flag">-k</span> <span class="flag">-b</span> <span class="flag">-p</span> warning</span>        <span class="comment"># ядро: ошибки текущей загрузки</span>
+<span class="prompt">$</span> <span class="cmd-text">journalctl <span class="flag">--since</span> today <span class="flag">--no-pager</span></span>  <span class="comment"># за сегодня, без пейджера</span>
+<span class="prompt">$</span> <span class="cmd-text">journalctl <span class="flag">--disk-usage</span></span>            <span class="comment"># сколько занимает журнал</span>
+<span class="prompt">$</span> <span class="cmd-text">journalctl <span class="flag">-f</span> | grep <span class="flag">--line-buffered</span> -iE 'failed|error'</span>  <span class="comment"># live-фильтр ошибок</span></pre>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">rsyslog / /var/log</div>
+          <div class="cmd-theory">Классический сборщик логов в файлы. <strong>rsyslog</strong> — служба маршрутизации (не просмотрщик!), конфиги в <code>/etc/rsyslog.conf</code> и <code>/etc/rsyslog.d/</code>. На системах только с journald файлов может не быть.</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">sudo systemctl status rsyslog</span>        <span class="comment"># состояние службы</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo rsyslogd <span class="flag">-N1</span></span>                    <span class="comment"># проверить конфиг</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo systemctl restart rsyslog</span>       <span class="comment"># применить конфиг</span>
+<span class="prompt">$</span> <span class="cmd-text">tail <span class="flag">-f</span> <span class="path">/var/log/syslog</span></span>            <span class="comment"># системный лог</span>
+<span class="prompt">$</span> <span class="cmd-text">tail <span class="flag">-f</span> <span class="path">/var/log/auth.log</span></span>          <span class="comment"># SSH, sudo, аутентификация</span>
+<span class="prompt">$</span> <span class="cmd-text">tail <span class="flag">-f</span> <span class="path">/var/log/kern.log</span></span>          <span class="comment"># сообщения ядра</span>
+<span class="prompt">$</span> <span class="cmd-text">logger <span class="flag">-t</span> test 'Test message'</span>        <span class="comment"># записать тестовую строку в лог</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo dmesg <span class="flag">-T</span> | tail <span class="flag">-n</span> 30</span>            <span class="comment"># ядро: OOM, ошибки диска, драйверы</span></pre>
+        </div>
+        <div class="table-wrap" style="margin:12px 0 0;border:none;">
+          <table>
+            <thead><tr><th>Файл</th><th>Что внутри</th></tr></thead>
+            <tbody>
+              <tr><td>/var/log/syslog</td><td>Общие системные сообщения</td></tr>
+              <tr><td>/var/log/auth.log</td><td>SSH, sudo, аутентификация</td></tr>
+              <tr><td>/var/log/kern.log</td><td>Сообщения ядра</td></tr>
+              <tr><td>/var/log/nginx/*.log</td><td>access и error логи Nginx</td></tr>
+              <tr><td>/var/log/apt/history.log</td><td>История операций APT</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -1535,15 +2048,51 @@
       <div class="cmd-block">
         <div class="cmd-top">
           <div class="cmd-name">tcpdump</div>
-          <div class="cmd-theory">Сниффер сетевых пакетов. Используется для диагностики DNS, TLS, HTTP и сетевых проблем.</div>
+          <div class="cmd-theory">Захват и анализ пакетов: приходит ли трафик, отвечает ли приложение, работает ли DNS, где RST и ретрансмиты. Синтаксис: <code>tcpdump [опции] 'фильтр BPF'</code>. Фильтр — в одинарных кавычках, чтобы shell не съел скобки. TLS/SSH содержимое <code>-A</code> и <code>-X</code> не расшифровывают.</div>
         </div>
         <div class="code-section">
           <div class="code-label">Примеры</div>
-          <pre><span class="prompt">$</span> <span class="cmd-text">tcpdump <span class="flag">-i</span> eth0</span>                  <span class="comment"># весь трафик</span>
-<span class="prompt">$</span> <span class="cmd-text">tcpdump port 443</span>                   <span class="comment"># HTTPS трафик</span>
-<span class="prompt">$</span> <span class="cmd-text">tcpdump host 1.1.1.1</span>               <span class="comment"># трафик хоста</span>
-<span class="prompt">$</span> <span class="cmd-text">tcpdump <span class="flag">-nn</span></span>                       <span class="comment"># без DNS resolve</span>
-<span class="prompt">$</span> <span class="cmd-text">tcpdump <span class="flag">-w</span> dump.pcap</span>              <span class="comment"># сохранить capture</span></pre>
+          <pre><span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-D</span></span>                      <span class="comment"># список интерфейсов</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-i</span> any <span class="flag">-nn</span> <span class="flag">-c</span> 20</span>    <span class="comment"># все интерфейсы, без DNS, 20 пакетов</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-i</span> eth0 <span class="flag">-nn</span> <span class="flag">-vv</span> <span class="flag">port</span> 443</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-i</span> any <span class="flag">-nn</span> 'host 192.0.2.10 and tcp port 443'</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-i</span> any <span class="flag">-nn</span> 'udp port 53'</span>      <span class="comment"># DNS</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-i</span> any <span class="flag">-nn</span> 'icmp or icmp6'</span>    <span class="comment"># ping</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-i</span> any <span class="flag">-nn</span> 'not port 22'</span>     <span class="comment"># исключить SSH</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-i</span> any <span class="flag">-nn</span> 'tcp port 443 and tcp[tcpflags] &amp; (tcp-syn|tcp-ack) == tcp-syn'</span>  <span class="comment"># новые SYN</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-i</span> any <span class="flag">-nn</span> 'tcp[tcpflags] &amp; (tcp-fin|tcp-rst) != 0'</span>  <span class="comment"># FIN/RST</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-i</span> any <span class="flag">-nn</span> <span class="flag">-A</span> <span class="flag">-s</span> 0 'tcp port 80'</span>  <span class="comment"># незашифрованный HTTP</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-i</span> eth0 <span class="flag">-nn</span> <span class="flag">-s</span> 0 <span class="flag">-c</span> 1000 <span class="flag">-w</span> capture.pcap</span>  <span class="comment"># запись в PCAP</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo timeout <span class="flag">-s</span> INT 60 tcpdump <span class="flag">-i</span> any <span class="flag">-nn</span> <span class="flag">-w</span> capture.pcap</span>  <span class="comment"># ровно 60с</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-nn</span> <span class="flag">-tttt</span> <span class="flag">-r</span> capture.pcap 'host 192.0.2.10'</span>  <span class="comment"># чтение с фильтром</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo tcpdump <span class="flag">-i</span> any <span class="flag">-nn</span> <span class="flag">-C</span> 50 <span class="flag">-W</span> 5 <span class="flag">-w</span> cap.pcap</span>  <span class="comment"># кольцевая ротация ~250 МБ</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo ss <span class="flag">-ltnp</span> 'sport = :443'</span>            <span class="comment"># кто слушает порт (ss, не tcpdump)</span></pre>
+        </div>
+        <div class="flags-section">
+          <div class="flags-label">Ключи</div>
+          <div class="flags-grid">
+            <div class="flag-pill"><span class="flag-key">-i any</span><span class="flag-val">все интерфейсы</span></div>
+            <div class="flag-pill"><span class="flag-key">-nn</span><span class="flag-val">без DNS и имён портов</span></div>
+            <div class="flag-pill"><span class="flag-key">-c N</span><span class="flag-val">остановиться после N пакетов</span></div>
+            <div class="flag-pill"><span class="flag-key">-v/-vv/-vvv</span><span class="flag-val">детализация</span></div>
+            <div class="flag-pill"><span class="flag-key">-s 0</span><span class="flag-val">полный snaplen</span></div>
+            <div class="flag-pill"><span class="flag-key">-w / -r</span><span class="flag-val">запись / чтение PCAP</span></div>
+            <div class="flag-pill"><span class="flag-key">-A / -X</span><span class="flag-val">ASCII / hex+ASCII</span></div>
+            <div class="flag-pill"><span class="flag-key">-e</span><span class="flag-val">канальный заголовок</span></div>
+            <div class="flag-pill"><span class="flag-key">-S</span><span class="flag-val">абсолютные seq</span></div>
+            <div class="flag-pill"><span class="flag-key">-C / -W / -G</span><span class="flag-val">ротация файлов</span></div>
+            <div class="flag-pill"><span class="flag-key">-l</span><span class="flag-val">построчная буферизация</span></div>
+            <div class="flag-pill"><span class="flag-key">-p</span><span class="flag-val">без promiscuous</span></div>
+          </div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Как читать TCP</div>
+          <pre><span class="output-text"># Flags: [S] SYN  [S.] SYN+ACK  [.] ACK  [P.] данные  [F.] FIN  [R] RST
+# handshake:  SYN →  SYN+ACK →  ACK
+# 3-way handshake есть, а ответа нет → приложение/firewall
+# RST → закрытый порт или активное отклонение
+# повторные SYN → пакеты не доходят до сервера
+# PCAP открывается в Wireshark: tcp.analysis.retransmission, tcp.flags.reset == 1</span></pre>
         </div>
       </div>
 
@@ -1735,6 +2284,37 @@ EOF</span>                                          <span class="comment"># &lt;
 
       <div class="cmd-block">
         <div class="cmd-top">
+          <div class="cmd-name">📄 Автозапуск скрипта (@reboot)</div>
+          <div class="cmd-theory">Рецепт «скрипт при загрузке от root». Скрипт с <code>#!/bin/bash</code>, права 700, строка <code>@reboot</code> в root-crontab, лог через <code>&gt;&gt; ... 2&gt;&amp;1</code>. Если нужна сеть — добавьте <code>sleep 30</code>, но это не гарантия готовности; для зависимостей надёжнее systemd.</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Подготовка и автозапуск</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">sudo nano <span class="path">/root/startup.sh</span></span>           <span class="comment"># #!/bin/bash + ваши команды</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo chown root:root <span class="path">/root/startup.sh</span></span>
+<span class="prompt">$</span> <span class="cmd-text">sudo chmod 700 <span class="path">/root/startup.sh</span></span>      <span class="comment"># только root: rwx------</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo <span class="path">/root/startup.sh</span></span>               <span class="comment"># сначала проверить руками</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo crontab <span class="flag">-e</span></span>                    <span class="comment"># crontab пользователя root</span>
+<span class="output-text">  # вставить одну из строк:</span>
+<span class="cmd-text">@reboot /root/startup.sh</span>
+<span class="cmd-text">@reboot sleep 30 &amp;&amp; /root/startup.sh</span>          <span class="comment"># если нужна сеть</span>
+<span class="cmd-text">@reboot sleep 30 &amp;&amp; /root/startup.sh &gt;&gt; /var/log/startup_cron.log 2&gt;&amp;1</span></pre>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Проверка</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">sudo crontab <span class="flag">-l</span></span>                    <span class="comment"># задания root</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo systemctl status cron</span>            <span class="comment"># служба cron жива? (в др. дистрибутивах crond)</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo reboot</span>                            <span class="comment"># тест: перезагрузить</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo cat <span class="path">/var/log/startup_cron.log</span></span>   <span class="comment"># вывод скрипта</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo journalctl <span class="flag">-u</span> cron <span class="flag">-b</span> <span class="flag">--no-pager</span></span>  <span class="comment"># журнал cron текущей загрузки</span></pre>
+        </div>
+        <div class="tip" style="margin:12px 0 0;">
+          <span class="tip-icon">💡</span>
+          <span>Если не запускается: проверьте абсолютные пути (cron не наследует $PATH), shebang, права и отсутствие интерактивного ввода. Отключить — закомментировать строку <code># @reboot ...</code>.</span>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
           <div class="cmd-name">systemd timer</div>
           <div class="cmd-theory">Современная альтернатива cron. Плюсы: ведёт логи через journalctl, поддерживает <code>OnCalendar</code> в человеческом формате, может запускать пропущенные при выключении (<code>Persistent=true</code>), интегрирован с systemd-сервисами.</div>
         </div>
@@ -1879,6 +2459,8 @@ WantedBy=timers.target</span>
 <span class="cmd-text">ClientAliveInterval 300</span>
 <span class="cmd-text">AllowUsers deploy ops</span>              <span class="comment"># whitelist</span>
 <span class="cmd-text">Port 2222</span>                           <span class="comment"># не панацея, но снижает шум в логах</span>
+<span class="output-text">  # Ubuntu 22.10+ может слушать через ssh.socket:
+  # systemctl status ssh.socket; override в /etc/systemd/system/ssh.socket.d/</span>
 
 <span class="prompt">$</span> <span class="cmd-text">sshd <span class="flag">-t</span></span>                              <span class="comment"># проверить конфиг ПЕРЕД рестартом!</span>
 <span class="prompt">$</span> <span class="cmd-text">systemctl restart sshd</span>
@@ -1886,6 +2468,33 @@ WantedBy=timers.target</span>
 <span class="prompt">$</span> <span class="cmd-text">fail2ban-client status</span>               <span class="comment"># fail2ban: что мониторится</span>
 <span class="prompt">$</span> <span class="cmd-text">fail2ban-client status sshd</span>           <span class="comment"># jail sshd: забаненные IP</span>
 <span class="prompt">$</span> <span class="cmd-text">fail2ban-client set sshd unbanip 1.2.3.4</span></pre>
+        </div>
+      </div>
+
+      <div class="cmd-block">
+        <div class="cmd-top">
+          <div class="cmd-name">openssl s_client / auditd</div>
+          <div class="cmd-theory"><strong>openssl s_client</strong> — проверка TLS-сертификата и цепочки напрямую, без браузера и curl: срок действия, SAN, какой сертификат отдаёт SNI. <strong>auditd</strong> — аудит событий ядра (кто менял файл, кто запускал команду).</div>
+        </div>
+        <div class="code-section">
+          <div class="code-label">Примеры</div>
+          <pre><span class="prompt">$</span> <span class="cmd-text">openssl s_client <span class="flag">-connect</span> example.com:443 <span class="flag">-servername</span> example.com &lt;/dev/null</span>
+<span class="prompt">$</span> <span class="cmd-text">openssl s_client <span class="flag">-connect</span> example.com:443 <span class="flag">-servername</span> example.com &lt;/dev/null 2&gt;/dev/null | openssl x509 <span class="flag">-noout</span> <span class="flag">-dates</span> <span class="flag">-subject</span></span>
+<span class="prompt">$</span> <span class="cmd-text">echo | openssl s_client <span class="flag">-connect</span> host:443 2&gt;/dev/null | openssl x509 <span class="flag">-noout</span> <span class="flag">-ext</span> subjectAltName</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo auditctl <span class="flag">-l</span></span>                    <span class="comment"># текущие правила аудита</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo ausearch <span class="flag">-m</span> USER_LOGIN <span class="flag">-ts</span> today</span>  <span class="comment"># входы за сегодня</span>
+<span class="prompt">$</span> <span class="cmd-text">sudo aureport <span class="flag">--auth</span> <span class="flag">-i</span></span>              <span class="comment"># отчёт по аутентификации</span></pre>
+        </div>
+        <div class="flags-section">
+          <div class="flags-label">Ключи s_client</div>
+          <div class="flags-grid">
+            <div class="flag-pill"><span class="flag-key">-connect</span><span class="flag-val">host:port</span></div>
+            <div class="flag-pill"><span class="flag-key">-servername</span><span class="flag-val">SNI (обязательно для vhost)</span></div>
+            <div class="flag-pill"><span class="flag-key">-showcerts</span><span class="flag-val">вся цепочка</span></div>
+            <div class="flag-pill"><span class="flag-key">-verify_return_error</span><span class="flag-val">строгая проверка</span></div>
+            <div class="flag-pill"><span class="flag-key">x509 -dates</span><span class="flag-val">срок действия</span></div>
+            <div class="flag-pill"><span class="flag-key">x509 -ext SAN</span><span class="flag-val">список доменов</span></div>
+          </div>
         </div>
       </div>
 
@@ -2078,6 +2687,34 @@ WantedBy=timers.target</span>
         <div class="runbook-step"><strong>Healthcheck/probes:</strong> liveness/readiness падают слишком рано? Слишком жёсткие timeout? Приложение медленно стартует.</div>
         <div class="runbook-step"><strong>Зависимости:</strong> БД, секреты, конфиги — доступны при старте? Часто <code>CrashLoopBackOff</code> = init не находит DSN.</div>
         <div class="runbook-step"><strong>Запусти руками:</strong> <code>docker run --entrypoint sh -it &lt;image&gt;</code> или <code>kubectl debug</code> — посмотри что внутри, проверь права, env.</div>
+      </div>
+    </div>
+
+    <div class="runbook">
+      <div class="runbook-title">🔑 Инцидент: смена SSH-порта через Rescue Mode</div>
+      <div class="runbook-steps">
+        <div class="runbook-step"><strong>Rescue Mode:</strong> в панели провайдера включи rescue, перезагрузись и зайди как <code>root</code>. Работаешь в чужой ОС — сеть и ядро от rescue, поэтому <code>systemctl restart sshd</code> внутри chroot не запускай.</div>
+        <div class="runbook-step"><strong>Смонтируй диск:</strong> <code>lsblk -f</code>, <code>blkid</code>, затем <code>mount /dev/sda2 /mnt</code>. Проверь, что в <code>/mnt/etc/os-release</code> — нужная система. Для LVM сначала <code>vgchange -ay</code>.</div>
+        <div class="runbook-step"><strong>chroot:</strong> <code>for d in dev proc sys run; do mount --rbind /$d /mnt/$d; mount --make-rslave /mnt/$d; done</code>, затем <code>chroot /mnt /bin/bash</code>.</div>
+        <div class="runbook-step"><strong>Бэкап и правка:</strong> <code>cp -a /etc/ssh/sshd_config{,.bak}</code>, добавь <code>Port 2222</code> до блоков <code>Match</code>. На время перехода можно оставить оба порта: <code>Port 22</code> и <code>Port 2222</code>.</div>
+        <div class="runbook-step"><strong>Проверка:</strong> <code>mkdir -p /run/sshd &amp;&amp; /usr/sbin/sshd -t</code>. Пустой вывод и код 0 = конфиг валиден. Проверь <code>sshd -T | grep -E '^(port|listenaddress)'</code>.</div>
+        <div class="runbook-step"><strong>ssh.socket:</strong> на Ubuntu 22.10+ проверь <code>systemctl is-enabled ssh.socket</code>. Если включён — создай override <code>/etc/systemd/system/ssh.socket.d/99-port.conf</code> с <code>[Socket]</code>, <code>ListenStream=</code> и <code>ListenStream=2222</code>.</div>
+        <div class="runbook-step"><strong>Firewall:</strong> не удаляй старое правило до успешного входа. В chroot безопаснее <code>ufw --dry-run allow 2222/tcp</code>; не забудь облачный firewall панели провайдера.</div>
+        <div class="runbook-step"><strong>Выход:</strong> <code>exit</code>, <code>cd /</code>, <code>sync</code>, <code>umount -R /mnt</code>. Если busy — <code>findmnt -R /mnt</code>. Выключи rescue, загрузись с основного диска.</div>
+        <div class="runbook-step"><strong>Проверка:</strong> <code>ssh -p 2222 root@IP</code>, затем <code>ss -lntp | grep -E ':(22|2222)\b'</code>, <code>systemctl status ssh.service ssh.socket</code>. Старый порт убирай только после успешного входа.</div>
+        <div class="runbook-step"><strong>Откат:</strong> если не пускает — снова rescue, смонтируй и восстанови <code>cp -a /mnt/etc/ssh/sshd_config.bak /mnt/etc/ssh/sshd_config</code>, отмени socket override и правила firewall.</div>
+      </div>
+    </div>
+
+    <div class="runbook">
+      <div class="runbook-title">🌐 Инцидент: "сайт не открывается"</div>
+      <div class="runbook-steps">
+        <div class="runbook-step"><strong>DNS:</strong> <code>dig example.com</code>, <code>getent ahosts example.com</code>, <code>resolvectl status</code>. Нет ответа → смотри resolv.conf/upstream DNS.</div>
+        <div class="runbook-step"><strong>L3/L4:</strong> <code>ping -c 4</code>, <code>nc -vz -w 3 example.com 443</code>, <code>curl -v --connect-timeout 5 https://example.com</code>.</div>
+        <div class="runbook-step"><strong>Слушает ли сервис:</strong> <code>sudo ss -ltnp 'sport = :443'</code>, <code>systemctl status nginx</code>, <code>nginx -t</code>.</div>
+        <div class="runbook-step"><strong>Логи:</strong> <code>journalctl -u nginx -n 100 --no-pager</code>, <code>tail -n 100 /var/log/nginx/error.log</code>.</div>
+        <div class="runbook-step"><strong>Пакеты:</strong> <code>sudo tcpdump -i any -nn 'tcp port 443'</code>. Нет SYN — DNS/маршрут/upstream firewall. SYN есть, ответа нет — локальный firewall/сокет/обратный маршрут. RST — порт закрыт. Handshake прошёл — смотри TLS и HTTP.</div>
+        <div class="runbook-step"><strong>TLS:</strong> <code>openssl s_client -connect example.com:443 -servername example.com</code> — проверь срок и цепочку сертификата.</div>
       </div>
     </div>
 
